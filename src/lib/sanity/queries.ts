@@ -4,7 +4,7 @@ export const allProjectsQuery = `
   *[_type == "project"] | order(featured desc, year desc) {
     _id, title, slug, location, year, area, typology, status, featured,
     coverImage, "coverImageUrl": coverImage.asset->url + "?w=1200&q=80&auto=format&dpr=2",
-    hoverImage, "hoverImageUrl": hoverImage.asset->url + "?w=600&q=80&auto=format&dpr=2"
+    hoverImage, "hoverImageUrl": hoverImage.asset->url + "?w=1200&q=80&auto=format&dpr=2"
   }
 `;
 

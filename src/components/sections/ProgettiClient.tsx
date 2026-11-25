@@ -559,7 +559,7 @@ function IndexView({
             </tr>
           </thead>
           <tbody>
-            {projects.map((p) => (
+            {[...projects].sort((a, b) => (b.year ?? 0) - (a.year ?? 0)).map((p) => (
               <tr key={p._id} onMouseEnter={() => onHover(p._id)} onMouseLeave={() => onHover(null)} className="border-b border-black">
                 <td className="py-[20px] pr-6">
                   <Link href={`/progetti/${p.slug.current}`} className="block">
