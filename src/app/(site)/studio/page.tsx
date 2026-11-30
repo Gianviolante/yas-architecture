@@ -107,7 +107,10 @@ export default async function StudioPage() {
 
         {/* Gallery slider with lightbox */}
         {spaziItems.length > 0 && (
-          <div className="page-px">
+          // overflow-x-clip: il wrapper della gallery è `w-screen` dentro un contenitore
+          // con padding, quindi sborda a destra (391px su 375). Si ritaglia qui,
+          // senza spostare la gallery né toccare lo slider.
+          <div className="page-px overflow-x-clip">
             <GallerySlider
               items={spaziItems}
               projectTitle="Lo spazio"
