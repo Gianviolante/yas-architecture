@@ -24,6 +24,11 @@ export function animateValue(
   ease: (t: number) => number,
   onUpdate: (v: number) => void,
 ): () => void {
+  // prefers-reduced-motion: salta direttamente al valore finale
+  if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    onUpdate(to);
+    return () => {};
+  }
   let startTime: number | null = null;
   let rafId: number;
   const tick = (now: number) => {

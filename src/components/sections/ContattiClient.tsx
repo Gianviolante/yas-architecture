@@ -214,6 +214,7 @@ export default function ContattiClient() {
                   exit={{ opacity: 0, y: 20, x: 0 }}
                   transition={{ duration: 0.3, ease: "easeOut" }}
                   className="fixed bottom-8 right-8 z-50"
+                  role="status"
                 >
                   <div className="flex items-center gap-3 bg-black text-white px-6 py-4 rounded-lg shadow-lg">
                     <svg width="20" height="20" viewBox="0 0 20 20" fill="none" className="flex-shrink-0">
@@ -234,10 +235,10 @@ export default function ContattiClient() {
               {/* Row 1: Nome | Cognome */}
               <div className="grid grid-cols-1 md:grid-cols-[2fr_3fr] border-t border-black">
                 <div className="py-3 md:py-6 px-1 md:border-r border-black flex items-center">
-                  <input type="text" placeholder="Nome" value={form.nome} onChange={set("nome")} autoComplete="given-name" className="w-full bg-transparent text-base md:text-xs leading-[1.2] text-black outline-none placeholder:text-black" />
+                  <input type="text" placeholder="Nome" aria-label="Nome" value={form.nome} onChange={set("nome")} autoComplete="given-name" className="w-full bg-transparent text-base md:text-xs leading-[1.2] text-black outline-none placeholder:text-black" />
                 </div>
                 <div className="py-3 md:py-6 px-1 border-t md:border-t-0 border-black flex items-center">
-                  <input type="text" placeholder="Cognome" value={form.cognome} onChange={set("cognome")} autoComplete="family-name" className="w-full bg-transparent text-base md:text-xs leading-[1.2] text-black outline-none placeholder:text-black" />
+                  <input type="text" placeholder="Cognome" aria-label="Cognome" value={form.cognome} onChange={set("cognome")} autoComplete="family-name" className="w-full bg-transparent text-base md:text-xs leading-[1.2] text-black outline-none placeholder:text-black" />
                 </div>
               </div>
 
@@ -246,7 +247,7 @@ export default function ContattiClient() {
                 <div className="py-3 md:py-6 px-1 md:border-r border-black relative flex items-start md:items-center">
                   <input
                     type="text"
-                    placeholder="Città *"
+                    placeholder="Città *" aria-label="Città"
                     value={form.citta}
                     onChange={(e) => handleCittaChange(e.target.value)}
                     onFocus={() => form.citta && setShowCittaDropdown(true)}
@@ -291,14 +292,14 @@ export default function ContattiClient() {
               {/* Row 3: Telefono (full width) */}
               <div className="border-t border-black">
                 <div className="py-3 md:py-6 px-1 flex items-center">
-                  <input type="tel" placeholder="Telefono" value={form.telefono} onChange={set("telefono")} autoComplete="tel" className="w-full bg-transparent text-base md:text-xs leading-[1.2] text-black outline-none placeholder:text-black" />
+                  <input type="tel" placeholder="Telefono" aria-label="Telefono" value={form.telefono} onChange={set("telefono")} autoComplete="tel" className="w-full bg-transparent text-base md:text-xs leading-[1.2] text-black outline-none placeholder:text-black" />
                 </div>
               </div>
 
               {/* Row 4: E-mail (full width) */}
               <div className="border-t border-b border-black">
                 <div className="py-3 md:py-6 px-1 flex items-center">
-                  <input type="email" placeholder="e-mail *" value={form.email} onChange={set("email")} autoComplete="email" required className="w-full bg-transparent text-base md:text-xs leading-[1.2] text-black outline-none placeholder:text-black" />
+                  <input type="email" placeholder="e-mail *" aria-label="e-mail" value={form.email} onChange={set("email")} autoComplete="email" required className="w-full bg-transparent text-base md:text-xs leading-[1.2] text-black outline-none placeholder:text-black" />
                 </div>
               </div>
 
@@ -306,7 +307,7 @@ export default function ContattiClient() {
               <div className="border-b border-black">
                 <label className="px-1 py-3 block cursor-text min-h-[120px]">
                   <textarea
-                    placeholder="Messaggio *"
+                    placeholder="Messaggio *" aria-label="Messaggio"
                     required
                     value={form.messaggio}
                     onChange={set("messaggio")}
@@ -344,7 +345,7 @@ export default function ContattiClient() {
                 )}
 
                 {status === "error" && (
-                  <p className="text-xs text-red-600">
+                  <p role="alert" className="text-xs text-red-600">
                     Errore nell&apos;invio. Riprova o scrivi a studio@yas-arc.com
                   </p>
                 )}

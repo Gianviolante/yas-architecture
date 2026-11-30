@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef } from "react";
 import Image from "next/image";
+import { usePointerFine } from "@/lib/hooks/usePointerFine";
 
 const DEFAULT_SLIDES = [
   "/assets/home-slide-1.jpg",
@@ -15,11 +16,7 @@ interface Props {
 }
 
 export default function HomeSlider({ slides = DEFAULT_SLIDES }: Props) {
-  const [isPointerFine, setIsPointerFine] = useState(true);
-
-  useEffect(() => {
-    setIsPointerFine(window.matchMedia("(pointer: fine)").matches);
-  }, []);
+  const isPointerFine = usePointerFine();
   const [idx, setIdx] = useState(0);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -46,10 +43,21 @@ export default function HomeSlider({ slides = DEFAULT_SLIDES }: Props) {
     <div
       ref={containerRef}
       className="relative w-full overflow-hidden"
-      style={{ aspectRatio: "clamp(1, (100vw - 2rem) / 800, 16/9)" }}
+      // `aspect-ratio` non accetta clamp()/divisioni tra lunghezze (valore invalido
+      // → altezza 0). Stesso risultato espresso come altezza: quadrato su mobile,
+      // 800px nel range intermedio, 16:9 sugli schermi molto larghi.
+      style={{ height: "min(calc(100vw - 2rem), max(800px, calc((100vw - 2rem) * 9 / 16)))" }}
       onMouseMove={isPointerFine ? handleMouseMove : undefined}
       onMouseLeave={isPointerFine ? handleMouseLeave : undefined}
       onClick={isPointerFine ? handleClick : undefined}
+      onKeyDown={(e) => {
+        if (e.key === "ArrowLeft") { e.preventDefault(); prev(); }
+        if (e.key === "ArrowRight") { e.preventDefault(); next(); }
+      }}
+      tabIndex={0}
+      role="group"
+      aria-roledescription="carousel"
+      aria-label="Galleria immagini"
     >
       <div
         className="flex h-full transition-transform duration-500 ease-out"

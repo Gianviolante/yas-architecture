@@ -13,6 +13,7 @@ export default function Footer() {
   const [form, setForm] = useState({ nome: "", cognome: "", email: "", messaggio: "", paese: "", privacy: "", telefono: "" });
   const [showToast, setShowToast] = useState(false);
   const [toastError, setToastError] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("Controlla i dati e riprova");
   const [isLoading, setIsLoading] = useState(false);
 
   const [paeseOptions, setPaeseOptions] = useState<string[]>([]);
@@ -62,10 +63,12 @@ export default function Footer() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.email || !form.messaggio) {
+      setErrorMsg(!form.email ? "Inserisci la tua e-mail" : "Scrivi un messaggio");
       setToastError(true);
       return;
     }
     if (form.privacy !== "acconsento") {
+      setErrorMsg("Devi acconsentire al trattamento dei dati");
       setToastError(true);
       return;
     }
@@ -193,6 +196,7 @@ export default function Footer() {
                 exit={{ opacity: 0, y: 20, x: 0 }}
                 transition={{ duration: 0.3, ease: "easeOut" }}
                 className="fixed bottom-8 right-8 z-50"
+                role="status"
               >
                 <div className="flex items-center gap-3 bg-black text-white px-6 py-4 rounded-lg shadow-lg">
                   <svg width="20" height="20" viewBox="0 0 20 20" fill="none" className="flex-shrink-0">
@@ -212,6 +216,7 @@ export default function Footer() {
                 exit={{ opacity: 0, y: 20, x: 0 }}
                 transition={{ duration: 0.3, ease: "easeOut" }}
                 className="fixed bottom-8 right-8 z-50"
+                role="alert"
               >
                 <div className="flex items-center gap-3 bg-red-600 text-white px-6 py-4 rounded-lg shadow-lg">
                   <svg width="20" height="20" viewBox="0 0 20 20" fill="none" className="flex-shrink-0">
@@ -219,7 +224,7 @@ export default function Footer() {
                   </svg>
                   <div>
                     <p className="text-sm font-medium leading-[1.2]">Errore invio</p>
-                    <p className="text-xs text-white/70 leading-[1.2]">Controlla i dati e riprova</p>
+                    <p className="text-xs text-white/70 leading-[1.2]">{errorMsg}</p>
                   </div>
                 </div>
               </motion.div>
@@ -234,7 +239,7 @@ export default function Footer() {
                 <label className="flex-[196] border-r border-black py-[14px] px-1 cursor-text">
                   <input
                     type="text"
-                    placeholder="Nome"
+                    placeholder="Nome" aria-label="Nome"
                     value={form.nome}
                     onChange={(e) => setForm({ ...form, nome: e.target.value })}
                     autoComplete="given-name"
@@ -244,7 +249,7 @@ export default function Footer() {
                 <label className="flex-[294] py-[14px] px-1 cursor-text">
                   <input
                     type="text"
-                    placeholder="Cognome"
+                    placeholder="Cognome" aria-label="Cognome"
                     value={form.cognome}
                     onChange={(e) => setForm({ ...form, cognome: e.target.value })}
                     autoComplete="family-name"
@@ -258,7 +263,7 @@ export default function Footer() {
                 <label className="flex-[294] border-r border-black py-[14px] px-1 cursor-text">
                   <input
                     type="email"
-                    placeholder="e-mail*"
+                    placeholder="e-mail*" aria-label="e-mail*"
                     required
                     value={form.email}
                     onChange={(e) => setForm({ ...form, email: e.target.value })}
@@ -269,7 +274,7 @@ export default function Footer() {
                 <label className="flex-[196] py-[14px] px-1 cursor-text">
                   <input
                     type="tel"
-                    placeholder="Telefono"
+                    placeholder="Telefono" aria-label="Telefono"
                     value={form.telefono}
                     onChange={(e) => setForm({ ...form, telefono: e.target.value })}
                     autoComplete="tel"
@@ -282,7 +287,7 @@ export default function Footer() {
               <div className="border-t border-b border-black">
                 <label className="block py-[14px] px-1 cursor-text">
                   <textarea
-                    placeholder="Messaggio*"
+                    placeholder="Messaggio*" aria-label="Messaggio*"
                     required
                     value={form.messaggio}
                     onChange={(e) => setForm({ ...form, messaggio: e.target.value })}

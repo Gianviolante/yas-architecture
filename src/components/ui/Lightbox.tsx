@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import Image from "next/image";
 import type { GalleryItem } from "@/components/sections/GallerySlider";
-import { animateValue, easeLinear } from "@/lib/utils/animate";
+import { animateValue, groppiEase } from "@/lib/utils/animate";
 
 interface Props {
   items: GalleryItem[];
@@ -67,7 +67,7 @@ export default function Lightbox({ items, initialIndex, onClose }: Props) {
     const from = getTrackX();
     const to = -clamped * width;
     cancelAnim.current?.();
-    cancelAnim.current = animateValue(from, to, DURATION, easeLinear, setTrackX);
+    cancelAnim.current = animateValue(from, to, DURATION, groppiEase, setTrackX);
   }, [items.length, getTrackX, setTrackX]);
 
   const prev = () => goTo(idxRef.current - 1);
@@ -98,6 +98,18 @@ export default function Lightbox({ items, initialIndex, onClose }: Props) {
     return () => window.removeEventListener("resize", align);
   }, [setTrackX]);
 
+  // Focus: porta il focus sul bottone chiudi e lo restituisce all'elemento
+  // che aveva aperto la lightbox. Cleanup di animazione e timer pendenti.
+  useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null;
+    closeRef.current?.focus({ preventScroll: true });
+    return () => {
+      opener?.focus?.({ preventScroll: true });
+      cancelAnim.current?.();
+      clearTimeout(wheelTimer.current);
+    };
+  }, []);
+
   useEffect(() => {
     document.body.style.overflow = "hidden";
     return () => { document.body.style.overflow = ""; };
@@ -108,6 +120,18 @@ export default function Lightbox({ items, initialIndex, onClose }: Props) {
       if (e.key === "Escape") onClose();
       if (e.key === "ArrowLeft") tryPrev();
       if (e.key === "ArrowRight") tryNext();
+      if (e.key === "Tab") {
+        // Focus trap: cicla tra i controlli abilitati della lightbox
+        const els = [closeRef.current, prevRef.current, nextRef.current].filter(
+          (b): b is HTMLButtonElement => !!b && !b.disabled
+        );
+        if (els.length === 0) return;
+        const first = els[0], last = els[els.length - 1];
+        const active = document.activeElement;
+        if (e.shiftKey && active === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && active === last) { e.preventDefault(); first.focus(); }
+        else if (!els.includes(active as HTMLButtonElement)) { e.preventDefault(); first.focus(); }
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -178,14 +202,14 @@ export default function Lightbox({ items, initialIndex, onClose }: Props) {
   const onMouseLeave = () => wrapperRef.current?.removeAttribute("cursor-type");
 
   return (
-    <div className="fixed inset-0 z-[9999] bg-white flex flex-col">
+    <div className="fixed inset-0 z-[9999] bg-white flex flex-col" role="dialog" aria-modal="true" aria-label="Galleria immagini">
       <button
         ref={closeRef}
         onClick={onClose}
         aria-label="Chiudi"
         cursor-type="close"
         cursor-no-snap=""
-        className="absolute top-[15px] right-[15px] z-10 size-[40px] flex items-center justify-center hover:opacity-40 transition-opacity"
+        className="absolute top-[11px] right-[11px] z-10 size-[44px] flex items-center justify-center hover:opacity-40 transition-opacity"
       >
         <svg width="24" height="24" viewBox="0 0 24 24" fill="#000000">
           <path fillRule="evenodd" clipRule="evenodd" d="M12,11.3L22.3,1L23,1.7L12.7,12L23,22.3L22.3,23L12,12.7L1.7,23L1,22.3L11.3,12L1,1.7L1.7,1C1.7,1,12,11.3,12,11.3z"/>
@@ -195,7 +219,7 @@ export default function Lightbox({ items, initialIndex, onClose }: Props) {
       <div className="flex-1 flex items-center justify-center px-0 md:px-20 py-[60px] min-h-0">
         <div
           ref={wrapperRef}
-          className="relative w-full h-full max-w-[960px] overflow-hidden select-none"
+          className="relative w-full h-full max-w-[960px] overflow-hidden select-none touch-pan-y"
           onMouseEnter={onMouseEnter}
           onMouseLeave={onMouseLeave}
           onPointerDown={onPointerDown}
@@ -229,7 +253,7 @@ export default function Lightbox({ items, initialIndex, onClose }: Props) {
           disabled={!canPrev}
           cursor-type="prev"
           cursor-no-snap=""
-          className="arrow-nav absolute left-[15px] size-[40px] flex items-center justify-center transition-opacity hover:opacity-0"
+          className="arrow-nav absolute left-[13px] size-[44px] flex items-center justify-center transition-opacity hover:opacity-0"
         >
           <ArrowLeft />
         </button>
@@ -245,7 +269,7 @@ export default function Lightbox({ items, initialIndex, onClose }: Props) {
           disabled={!canNext}
           cursor-type="next"
           cursor-no-snap=""
-          className="arrow-nav absolute right-[15px] size-[40px] flex items-center justify-center transition-opacity hover:opacity-0"
+          className="arrow-nav absolute right-[13px] size-[44px] flex items-center justify-center transition-opacity hover:opacity-0"
         >
           <ArrowRight />
         </button>

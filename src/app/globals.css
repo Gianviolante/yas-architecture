@@ -72,6 +72,29 @@ body {
   color: var(--foreground);
 }
 
+/* Focus da tastiera visibile ovunque (non-layered: vince su `outline-none` di Tailwind) */
+:focus-visible {
+  outline: 2px solid #000;
+  outline-offset: 3px;
+}
+input:focus-visible,
+textarea:focus-visible {
+  outline-offset: 2px;
+}
+
+/* Rispetta "Riduci movimento": azzera transizioni/animazioni CSS.
+   Le animazioni JS (rAF, GSAP, Framer Motion) lo gestiscono a parte. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 @keyframes fadeIn {
   from { opacity: 0; }
   to { opacity: 1; }
@@ -138,3 +161,4 @@ body {
     @apply leading-[1.7];
   }
 }
+

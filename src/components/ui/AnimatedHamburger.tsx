@@ -11,6 +11,7 @@ export default function AnimatedHamburger({ isOpen, onClick }: Props) {
       className="md:hidden p-2 -ml-2 flex items-center justify-center w-12 h-12"
       onClick={onClick}
       aria-label={isOpen ? "Chiudi menu" : "Apri menu"}
+      aria-expanded={isOpen}
       type="button"
     >
       <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">

@@ -6,8 +6,7 @@ import Link from "next/link";
 import { PortableText } from "@portabletext/react";
 import imageUrlBuilder from "@sanity/image-url";
 import { sanityClient } from "@/lib/sanity/client";
-import { FALLBACK_INTRO } from "@/lib/constants";
-import type { TeamMember, SanityImage } from "@/lib/sanity/types";
+import type { TeamMember, TeamIntro, SanityImage } from "@/lib/sanity/types";
 
 const builder = imageUrlBuilder(sanityClient);
 function urlFor(source: SanityImage) {
@@ -16,11 +15,12 @@ function urlFor(source: SanityImage) {
 
 interface Props {
   teamMembers: TeamMember[];
+  teamIntro?: TeamIntro | null;
 }
 
 type Tab = "studio" | "designers";
 
-export default function TeamClient({ teamMembers }: Props) {
+export default function TeamClient({ teamMembers, teamIntro }: Props) {
   const [activeTab, setActiveTab] = useState<Tab>("designers");
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
@@ -63,9 +63,11 @@ export default function TeamClient({ teamMembers }: Props) {
       ══════════════════════════════════════════════════════════════ */}
       <div className="pt-[60px] md:pt-[48px] pb-[40px]">
         <p className="text-base leading-normal text-black text-center mb-[26px]">Il team</p>
-        <div className="page-px mb-[32px] text-lg md:text-2xl leading-normal text-black">
-          <p>{FALLBACK_INTRO}</p>
-        </div>
+        {Array.isArray(teamIntro?.text) && teamIntro.text.length > 0 && (
+          <div className="page-px mb-[32px] text-lg md:text-2xl leading-normal text-black">
+            <PortableText value={teamIntro.text as Parameters<typeof PortableText>[0]["value"]} />
+          </div>
+        )}
 
         {/* 3-column grid (mobile: 1col, tablet+: 3col) */}
         <div className="page-px grid grid-cols-1 md:grid-cols-3 gap-x-[15px]">
@@ -127,6 +129,7 @@ function MemberCard({
           className="shrink-0 hover:opacity-50 transition-transform duration-300"
           style={{ transform: expanded ? "rotate(180deg)" : "rotate(0deg)" }}
           aria-label={expanded ? "Chiudi bio" : "Apri bio"}
+          aria-expanded={expanded}
         >
           <div className="w-4 h-4 flex items-center justify-center">
             {expanded ? (
@@ -144,9 +147,11 @@ function MemberCard({
 
       {/* Expandable bio */}
       <div
-        className="overflow-hidden transition-all duration-300 ease-out"
-        style={{ maxHeight: expanded ? "600px" : "0px", opacity: expanded ? 1 : 0 }}
+        className="grid transition-[grid-template-rows,opacity] duration-300 ease-out"
+        style={{ gridTemplateRows: expanded ? "1fr" : "0fr", opacity: expanded ? 1 : 0 }}
+        inert={!expanded}
       >
+        <div className="overflow-hidden min-h-0">
         <div className="mt-[12px] text-[17.5px] leading-[1.5] text-primary">
           {member?.bio ? (
             <PortableText
@@ -162,6 +167,7 @@ function MemberCard({
               soluzioni innovative e materiali di qualità.
             </p>
           )}
+        </div>
         </div>
       </div>
     </div>

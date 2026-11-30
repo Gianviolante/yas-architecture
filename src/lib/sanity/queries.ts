@@ -59,6 +59,12 @@ export const studioQuery = `
   }
 `;
 
+export const teamIntroQuery = `
+  *[_type == "teamIntro"][0] {
+    _id, text
+  }
+`;
+
 export const progettiIntroQuery = `
   *[_type == "progettiIntro"][0] {
     _id, text

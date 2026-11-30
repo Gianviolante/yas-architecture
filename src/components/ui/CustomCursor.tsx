@@ -98,11 +98,22 @@ export default function CustomCursor() {
     let pos = { x: window.innerWidth / 2, y: window.innerHeight / 2, o: 0 };
     let rafId   = 0;
     let active_ = false;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let type_: CursorType = "idle";
+
+    // Il loop rAF si ferma quando il cursore è inattivo/invisibile e riparte
+    // al primo movimento o cambio di stato: niente lavoro a vuoto a 60fps.
+    function ensureRunning() {
+      if (rafId) return;
+      pos.x = mouse.x || pos.x;
+      pos.y = mouse.y || pos.y;
+      rafId = requestAnimationFrame(tick);
+    }
 
     function setActive(val: boolean) {
       if (active_ === val) return;
       active_ = val;
+      if (val) ensureRunning();
       if (active_ && type_ !== "idle") html.classList.add("cursor--active");
       else                              html.classList.remove("cursor--active");
     }
@@ -117,9 +128,11 @@ export default function CustomCursor() {
       }
       if (active_ && type_ !== "idle") html.classList.add("cursor--active");
       else                              html.classList.remove("cursor--active");
+      if (type_ !== "idle") ensureRunning();
     }
 
     function tick() {
+      rafId = 0;
       if (active_) {
         // Custom cursor follows il mouse quasi istantaneamente — lerp stretto.
         // Se il target è un bottone piccolo, si aggancia al suo centro
@@ -127,15 +140,20 @@ export default function CustomCursor() {
         const magnet = magneticTarget();
         const targetX = magnet ? magnet.x : mouse.x;
         const targetY = magnet ? magnet.y : mouse.y;
-        pos.x += (targetX - pos.x) / 2;
-        pos.y += (targetY - pos.y) / 2;
+        const k = reduceMotion ? 1 : 2;
+        pos.x += (targetX - pos.x) / k;
+        pos.y += (targetY - pos.y) / k;
         // lerpa verso 1 solo se su elemento interattivo, verso 0 altrimenti
         const target = type_ !== "idle" ? 1 : 0;
-        pos.o += (target - pos.o) / 10;
+        pos.o += reduceMotion ? (target - pos.o) : (target - pos.o) / 10;
         el.style.transform = `translate(${pos.x}px, ${pos.y}px)`;
         el.style.opacity   = String(pos.o < 0.005 ? 0 : pos.o);
+        // Cursore spento e invisibile: ferma il loop
+        if (type_ === "idle" && pos.o < 0.005) { pos.o = 0; return; }
+        rafId = requestAnimationFrame(tick);
+        return;
       }
-      rafId = requestAnimationFrame(tick);
+      // cursore non attivo (viewport < 1024): nessun loop
     }
 
     const onMove = (e: MouseEvent) => {
@@ -147,9 +165,26 @@ export default function CustomCursor() {
       }
       mouse.x = e.clientX;
       mouse.y = e.clientY;
+      if (!rafId && type_ !== "idle") ensureRunning();
     };
 
-    const onResize = () => setActive(window.innerWidth >= 1024);
+    // Il mouse esce dalla finestra o la scheda perde il focus: nessuno stato
+    // appeso (mouseleave sui nodi non è affidabile in questi casi, Safari incluso).
+    const resetHover = () => {
+      hovered = null;
+      hoveredRect = null;
+      setType("idle");
+    };
+    const onDocLeave = () => resetHover();
+    const onVisibility = () => { if (document.hidden) resetHover(); };
+
+    // Ricalcola il rect dell'elemento hoverato su scroll/resize, così lo snap
+    // magnetico non punta a coordinate vecchie.
+    const refreshRect = () => {
+      if (hovered && hovered.isConnected) hoveredRect = hovered.getBoundingClientRect();
+    };
+
+    const onResize = () => { setActive(window.innerWidth >= 1024); refreshRect(); };
 
     const registered = new WeakSet<Element>();
     const listeners = new Map<Element, { enter: () => void; leave: () => void }>();
@@ -215,6 +250,20 @@ export default function CustomCursor() {
     const mo = new MutationObserver((mutations) => {
       for (const m of mutations) {
         if (m.type === "childList") {
+          // Nodi rimossi: rilascia hover e listener (mouseleave non scatta su nodi staccati)
+          m.removedNodes.forEach((n) => {
+            if (n.nodeType !== 1) return;
+            const node = n as Element;
+            const gone = [node, ...Array.from(node.querySelectorAll("[cursor-type]"))];
+            gone.forEach((g) => {
+              const h = listeners.get(g);
+              if (!h) return;
+              g.removeEventListener("mouseenter", h.enter);
+              g.removeEventListener("mouseleave", h.leave);
+              listeners.delete(g);
+            });
+            if (hovered && (hovered === node || node.contains(hovered)) && !hovered.isConnected) resetHover();
+          });
           m.addedNodes.forEach((n) => {
             if (n.nodeType !== 1) return;
             const node = n as Element;
@@ -229,11 +278,11 @@ export default function CustomCursor() {
           registerNode(target);
           // Controlla se il mouse è fisicamente sopra il target (risolve il bug
           // "primo hover": hovered è null perché mouseenter non aveva ancora un
-          // listener, ma il mouse è già dentro → usiamo getBoundingClientRect)
-          const rect = target.getBoundingClientRect();
-          const mouseOver =
-            mouse.x >= rect.left && mouse.x <= rect.right &&
-            mouse.y >= rect.top  && mouse.y <= rect.bottom;
+          // listener, ma il mouse è già dentro). Si chiede al browser (:hover)
+          // invece di confrontare `mouse.x/y`, che a questo punto è ancora la
+          // posizione dell'evento precedente (l'observer gira prima del
+          // listener mousemove su window).
+          const mouseOver = target.matches(":hover");
           if (mouseOver || (hovered && (hovered === target || target.contains(hovered)))) {
             setType(newType ?? "idle");
           }
@@ -245,6 +294,10 @@ export default function CustomCursor() {
     // Se cambiate questo ordine, assicuratevi che pos sia sempre valido prima di onMove()
     window.addEventListener("mousemove", onMove);
     window.addEventListener("resize",    onResize);
+    window.addEventListener("scroll",    refreshRect, { passive: true, capture: true });
+    document.documentElement.addEventListener("mouseleave", onDocLeave);
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("blur", onDocLeave);
     setActive(window.innerWidth >= 1024);
     scan();
     mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["cursor-type"] });
@@ -252,6 +305,10 @@ export default function CustomCursor() {
 
     return () => {
       cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", refreshRect, { capture: true });
+      document.documentElement.removeEventListener("mouseleave", onDocLeave);
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("blur", onDocLeave);
       window.removeEventListener("mousemove", onMove);
       window.removeEventListener("resize",    onResize);
       mo.disconnect();

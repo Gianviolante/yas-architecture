@@ -473,9 +473,14 @@ function IndexView({
   hoveredProject: Project | null;
 }) {
   const [inTable,   setInTable]   = useState(false);
-  const [mousePos,  setMousePos]  = useState({ x: -400, y: -400 });
+  // Posizione dell'anteprima aggiornata via ref (niente re-render a ogni mousemove)
+  const previewRef = useRef<HTMLDivElement>(null);
 
-  const handleMouseMove  = (e: React.MouseEvent) => setMousePos({ x: e.clientX, y: e.clientY });
+  const handleMouseMove  = (e: React.MouseEvent) => {
+    if (previewRef.current) {
+      previewRef.current.style.transform = `translate(${e.clientX + 24}px, ${Math.max(210, e.clientY - 260)}px)`;
+    }
+  };
   const handleTableLeave = () => { setInTable(false); onHover(null); };
 
   const cols = [
@@ -560,9 +565,9 @@ function IndexView({
           </thead>
           <tbody>
             {[...projects].sort((a, b) => (b.year ?? 0) - (a.year ?? 0)).map((p) => (
-              <tr key={p._id} onMouseEnter={() => onHover(p._id)} onMouseLeave={() => onHover(null)} className="border-b border-black">
+              <tr key={p._id} onMouseEnter={() => onHover(p._id)} onMouseLeave={() => onHover(null)} className="relative border-b border-black">
                 <td className="py-[20px] pr-6">
-                  <Link href={`/progetti/${p.slug.current}`} className="block">
+                  <Link href={`/progetti/${p.slug.current}`} className="block after:absolute after:inset-0 after:content-['']">
                     <p className="text-[17.5px] md:text-2xl lg:text-[17.5px] leading-[1.5] text-[--foreground]">{p.title}</p>
                     {p.location && <p className="text-xs leading-[1.5] text-[--foreground]/60">{p.location}</p>}
                   </Link>
@@ -583,11 +588,11 @@ function IndexView({
 
         {/* Anteprima immagine — segue il mouse */}
         <div
+          ref={previewRef}
           className="fixed w-[220px] h-[280px] pointer-events-none z-30"
           style={{
             top: 0, left: 0,
             opacity: hoveredProject && inTable ? 1 : 0,
-            transform: `translate(${mousePos.x + 24}px, ${Math.max(210, mousePos.y - 260)}px)`,
             transition: "opacity 200ms ease, transform 400ms ease-out",
           }}
         >

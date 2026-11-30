@@ -69,8 +69,21 @@ export default function Navbar() {
 
   useEffect(() => {
     document.body.style.overflow = menuOpen ? "hidden" : "";
-    return () => { document.body.style.overflow = ""; };
+    if (!menuOpen) return () => { document.body.style.overflow = ""; };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setMenuOpen(false); };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKey);
+    };
   }, [menuOpen]);
+
+  // Se la pagina torna dalla bfcache (Safari iOS) con il menu aperto, sblocca lo scroll
+  useEffect(() => {
+    const onShow = (e: PageTransitionEvent) => { if (e.persisted) { setMenuOpen(false); document.body.style.overflow = ""; } };
+    window.addEventListener("pageshow", onShow);
+    return () => window.removeEventListener("pageshow", onShow);
+  }, []);
 
   const isActive = (href: string) =>
     href === "/progetti"
@@ -107,7 +120,7 @@ export default function Navbar() {
           {/* Desktop left nav */}
           <div className="hidden md:flex items-center gap-[20px]">
             {navLinks.map(({ href, label }) => (
-              <motion.div key={href} className="relative">
+              <motion.div key={href} className="relative" initial="rest" whileHover="hover">
                 <Link
                   href={href}
                   className={cn(
@@ -125,9 +138,9 @@ export default function Navbar() {
                 {/* Underline animation */}
                 {!isDisabled(href) && (
                   <motion.div
-                    className="absolute bottom-0 left-0 h-[1px] bg-current"
-                    initial={{ width: "0%" }}
-                    whileHover={{ width: "100%" }}
+                    className="absolute bottom-0 left-0 h-[1px] w-full bg-current"
+                    style={{ originX: 0 }}
+                    variants={{ rest: { scaleX: 0 }, hover: { scaleX: 1 } }}
                     transition={{ duration: 0.3, ease: "easeOut" }}
                   />
                 )}
@@ -189,6 +202,7 @@ export default function Navbar() {
           filtri Progetti z-40) — il menu di navigazione deve sempre
           restare in primo piano, come su qualsiasi sito. */}
       <motion.div
+        inert={!menuOpen}
         initial={{ opacity: 0, y: -10 }}
         animate={menuOpen ? { opacity: 1, y: 0 } : { opacity: 0, y: -10 }}
         transition={{ duration: 0.2, ease: "easeOut" }}

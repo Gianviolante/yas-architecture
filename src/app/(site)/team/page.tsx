@@ -1,6 +1,6 @@
 import { sanityClient } from "@/lib/sanity/client";
-import { allTeamMembersQuery } from "@/lib/sanity/queries";
-import type { TeamMember } from "@/lib/sanity/types";
+import { allTeamMembersQuery, teamIntroQuery } from "@/lib/sanity/queries";
+import type { TeamMember, TeamIntro } from "@/lib/sanity/types";
 import TeamClient from "@/components/sections/TeamClient";
 
 export const revalidate = 60;
@@ -11,7 +11,10 @@ export const metadata = {
 };
 
 export default async function TeamPage() {
-  const teamMembers: TeamMember[] = await sanityClient.fetch(allTeamMembersQuery);
+  const [teamMembers, teamIntro] = await Promise.all([
+    sanityClient.fetch(allTeamMembersQuery) as Promise<TeamMember[]>,
+    sanityClient.fetch(teamIntroQuery) as Promise<TeamIntro | null>,
+  ]);
 
-  return <TeamClient teamMembers={teamMembers} />;
+  return <TeamClient teamMembers={teamMembers} teamIntro={teamIntro} />;
 }

@@ -100,6 +100,11 @@ export interface Studio {
   spaziImages?:         SanityImage[];
 }
 
+export interface TeamIntro {
+  _id: string;
+  text?: unknown; // PortableText
+}
+
 export interface ProgettiIntro {
   _id: string;
   text?: unknown; // PortableText

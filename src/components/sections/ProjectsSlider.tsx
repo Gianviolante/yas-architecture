@@ -36,7 +36,11 @@ export default function ProjectsSlider({ projects, title = "Vedi altri progetti"
     if (!el) return;
     updateScrollState();
     el.addEventListener("scroll", updateScrollState, { passive: true });
-    return () => el.removeEventListener("scroll", updateScrollState);
+    window.addEventListener("resize", updateScrollState);
+    return () => {
+      el.removeEventListener("scroll", updateScrollState);
+      window.removeEventListener("resize", updateScrollState);
+    };
   }, [projects]);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -56,8 +60,10 @@ export default function ProjectsSlider({ projects, title = "Vedi altri progetti"
     containerRef.current?.removeAttribute("cursor-type");
   };
 
-  const scrollLeft  = () => scrollRef.current?.scrollBy({ left: -CARD_STEP, behavior: "smooth" });
-  const scrollRight = () => scrollRef.current?.scrollBy({ left:  CARD_STEP, behavior: "smooth" });
+  const behavior = () =>
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+  const scrollLeft  = () => scrollRef.current?.scrollBy({ left: -CARD_STEP, behavior: behavior() });
+  const scrollRight = () => scrollRef.current?.scrollBy({ left:  CARD_STEP, behavior: behavior() });
 
   return (
     <div className="relative pb-[48px]">
@@ -77,12 +83,14 @@ export default function ProjectsSlider({ projects, title = "Vedi altri progetti"
         {isPointerFine && (
           <>
             <button
+              tabIndex={-1}
               aria-label="Progetti precedenti"
               onClick={scrollLeft}
               className="absolute inset-y-0 left-0 z-10"
               style={{ width: EDGE_ZONE, cursor: "none", pointerEvents: canScrollLeft ? "auto" : "none" }}
             />
             <button
+              tabIndex={-1}
               aria-label="Progetti successivi"
               onClick={scrollRight}
               className="absolute inset-y-0 right-0 z-10"

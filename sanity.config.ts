@@ -23,6 +23,9 @@ export default defineConfig({
           .items([
             S.listItem().title("Progetti").schemaType("project").child(S.documentTypeList("project")),
             S.listItem().title("Team").schemaType("teamMember").child(S.documentTypeList("teamMember")),
+            S.listItem().title("Team — Intro").schemaType("teamIntro").child(
+              S.document().schemaType("teamIntro").documentId("team-intro")
+            ),
             S.listItem().title("Studio").schemaType("studio").child(
               S.document().schemaType("studio").documentId("studio")
             ),

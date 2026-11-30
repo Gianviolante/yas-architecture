@@ -16,6 +16,7 @@ export default function AnimatedTitle({ text, className = "", style }: AnimatedT
   useEffect(() => {
     if (!containerRef.current) return;
 
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const letters = containerRef.current.querySelectorAll(".letter");
 
     gsap.fromTo(

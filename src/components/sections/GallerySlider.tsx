@@ -59,6 +59,12 @@ export default function GallerySlider({ items, projectTitle, compact = false, in
 
   useEffect(() => { currentRef.current = current; }, [current]);
 
+  // Cleanup allo smontaggio: animazione rAF e timer wheel pendenti
+  useEffect(() => () => {
+    cancelAnim.current?.();
+    clearTimeout(wheelTimer.current);
+  }, []);
+
   useEffect(() => {
     if (initialLightboxIndex !== undefined && initialLightboxIndex !== null) {
       setLightboxIndex(initialLightboxIndex);
@@ -142,10 +148,13 @@ export default function GallerySlider({ items, projectTitle, compact = false, in
     if (!wrapper || !isPointerFine || items.length === 0) return;
 
     const onWheel = (e: WheelEvent) => {
-      if (wheelActive.current || isDragging.current) return;
       const absX  = Math.abs(e.deltaX);
       const absY  = Math.abs(e.deltaY);
-      const delta = absX >= absY ? e.deltaX : e.deltaY;
+      // Il wheel verticale appartiene alla pagina: non va mai intercettato,
+      // altrimenti la gallery (633px) diventa una trappola di scroll.
+      if (absY > absX) return;
+      if (wheelActive.current || isDragging.current) { e.preventDefault(); return; }
+      const delta = e.deltaX;
       const cur   = currentRef.current;
 
       if (delta > 10 && cur < items.length - 1) {
@@ -284,34 +293,6 @@ export default function GallerySlider({ items, projectTitle, compact = false, in
 
   const onMouseLeave = () => wrapperRef.current?.removeAttribute("cursor-type");
 
-  // Listener manuale con {passive: false} per catturare wheel prima del browser
-  useEffect(() => {
-    const wrapper = wrapperRef.current;
-    if (!wrapper || !isPointerFine) return;
-
-    const onWheelNative = (e: WheelEvent) => {
-      if (wheelActive.current || isDragging.current) return;
-      const absX  = Math.abs(e.deltaX);
-      const absY  = Math.abs(e.deltaY);
-      const delta = absX >= absY ? e.deltaX : e.deltaY;
-      const cur   = currentRef.current;
-
-      e.preventDefault();
-      clearTimeout(wheelTimer.current);
-      wheelTimer.current = setTimeout(() => { wheelActive.current = false; }, WHEEL_WAIT);
-
-      if (wheelActive.current) return;
-      wheelActive.current = true;
-
-      if (Math.abs(delta) < 10) return;
-      if (delta < 0) goTo(cur + 1);
-      else           goTo(cur - 1);
-    };
-
-    wrapper.addEventListener("wheel", onWheelNative, { passive: false });
-    return () => wrapper.removeEventListener("wheel", onWheelNative);
-  }, [goTo, isPointerFine]);
-
   const hasImages     = items.length > 0;
   const displayCount  = hasImages ? items.length : 3;
   const activeCaption = hasImages ? items[current]?.caption : undefined;
@@ -329,6 +310,15 @@ export default function GallerySlider({ items, projectTitle, compact = false, in
         onPointerMove={isPointerFine ? onPointerMove : undefined}
         onPointerUp={isPointerFine ? onPointerUp : undefined}
         onPointerCancel={isPointerFine ? onPointerCancel : undefined}
+        onKeyDown={isPointerFine ? (e) => {
+          if (e.key === "ArrowLeft")  { e.preventDefault(); goTo(currentRef.current - 1); }
+          if (e.key === "ArrowRight") { e.preventDefault(); goTo(currentRef.current + 1); }
+          if (e.key === "Enter" && items.length > 0) { setLightboxIndex(allItems ? currentRef.current + 2 : currentRef.current); }
+        } : undefined}
+        tabIndex={isPointerFine ? 0 : undefined}
+        role="group"
+        aria-roledescription="carousel"
+        aria-label={`Gallery — ${projectTitle}`}
       >
         <div
           ref={trackRef}
@@ -337,7 +327,6 @@ export default function GallerySlider({ items, projectTitle, compact = false, in
             paddingLeft: `${pl}px`,
             paddingRight: `${pl}px`,
             gap: `${gap}px`,
-            transition: "transform 300ms cubic-bezier(0.25, 0.46, 0.45, 0.94)",
             ...(isPointerFine
               ? { willChange: "transform" }
               : { scrollbarWidth: "none" }),
@@ -350,11 +339,10 @@ export default function GallerySlider({ items, projectTitle, compact = false, in
             return (
             <div
               key={i}
-              className="flex-none relative overflow-hidden bg-[#d9d9d9] cursor-pointer"
+              className="group flex-none relative overflow-hidden bg-[#d9d9d9] cursor-pointer"
               style={{
                 width:      `${cardW(i)}px`,
                 height:     `${cardH}px`,
-                transition: "width 300ms ease, height 300ms ease",
               }}
               onClick={() => {
                 // Only open lightbox if this was a click, not a drag
@@ -369,7 +357,7 @@ export default function GallerySlider({ items, projectTitle, compact = false, in
                     src={items[i].url}
                     alt={items[i].caption ?? `${projectTitle} — ${i + 1}`}
                     fill
-                    className="object-cover pointer-events-none transition-all duration-700 hover:opacity-0 hover:scale-[1.03]"
+                    className={`object-cover pointer-events-none transition-all duration-700 group-hover:scale-[1.03]${items[i].hoverUrl ? " group-hover:opacity-0" : ""}`}
                     draggable={false}
                   />
                   {items[i].hoverUrl && (
@@ -377,7 +365,7 @@ export default function GallerySlider({ items, projectTitle, compact = false, in
                       src={items[i].hoverUrl}
                       alt={items[i].caption ?? `${projectTitle} — ${i + 1}`}
                       fill
-                      className="object-cover pointer-events-none absolute inset-0 transition-all duration-700 opacity-0 hover:opacity-100 hover:scale-[1.03]"
+                      className="object-cover pointer-events-none absolute inset-0 transition-all duration-700 opacity-0 group-hover:opacity-100 group-hover:scale-[1.03]"
                       draggable={false}
                     />
                   )}
@@ -402,6 +390,7 @@ export default function GallerySlider({ items, projectTitle, compact = false, in
                 border: "none",
                 padding: 0,
               }}
+              tabIndex={-1}
               aria-label="Scroll gallery left"
             />
             <button
@@ -415,6 +404,7 @@ export default function GallerySlider({ items, projectTitle, compact = false, in
                 border: "none",
                 padding: 0,
               }}
+              tabIndex={-1}
               aria-label="Scroll gallery right"
             />
           </>
