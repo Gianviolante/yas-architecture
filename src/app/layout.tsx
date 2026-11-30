@@ -1,7 +1,18 @@
 import type { Metadata } from "next";
 import Script from "next/script";
+import { Instrument_Sans } from "next/font/google";
 import "./globals.css";
 import ClientLayout from "@/components/ClientLayout";
+
+// Instrument Sans (licenza OFL): ospitato da Next sul nostro dominio, nessuna
+// richiesta a Google dal browser del visitatore. Sostituisce Neue Haas Grotesk,
+// i cui file in public/fonts erano pagine HTML e non si caricavano mai.
+const instrumentSans = Instrument_Sans({
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  display: "swap",
+  variable: "--font-instrument-sans",
+});
 
 export const metadata: Metadata = {
   title: "YAS Architecture | Studio di Architettura a Brindisi",
@@ -71,7 +82,7 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="it" className="h-full antialiased">
+    <html lang="it" className={`h-full antialiased ${instrumentSans.variable}`}>
       <head>
         {/* JSON-LD Schema for search engines */}
         <Script
