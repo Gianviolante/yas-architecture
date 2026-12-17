@@ -155,8 +155,8 @@ export default function Footer() {
             <div className={`${txt} w-full md:w-[232px] md:shrink-0 flex flex-col`}>
               <div className="space-y-0">
                 <Link href="/privacy-policy" className="block hover:opacity-60 transition-opacity">Privacy Policy</Link>
-                <Link href="/coockie-solution" className="block hover:opacity-60 transition-opacity">Coockie Solution</Link>
-                <Link href="/coockie-settings" className="block hover:opacity-60 transition-opacity">Coockie Settings</Link>
+                <Link href="/coockie-solution" className="block hover:opacity-60 transition-opacity">Cookie Solution</Link>
+                <Link href="/coockie-settings" className="block hover:opacity-60 transition-opacity">Cookie Settings</Link>
               </div>
               <p className="mt-4">Design & Development: <a href="https://www.linkedin.com/in/gianmarcoviolante/" target="_blank" rel="noopener noreferrer" className="hover:opacity-60 transition-opacity">G. Violante</a></p>
             </div>
@@ -236,31 +236,31 @@ export default function Footer() {
           <form onSubmit={handleSubmit}>
               {/* Row 1: Nome (40%) | Cognome (60%) */}
               <div className="border-t border-black flex">
-                <label className="flex-[196] border-r border-black py-[14px] px-1 cursor-text">
+                <label className="flex-[196] border-r border-black py-0 md:py-[14px] px-1 cursor-text">
                   <input
                     type="text"
                     placeholder="Nome" aria-label="Nome"
                     value={form.nome}
                     onChange={(e) => setForm({ ...form, nome: e.target.value })}
                     autoComplete="given-name"
-                    className={`${txt} w-full bg-transparent outline-none placeholder:text-black`}
+                    className={`${txt} w-full h-[52px] md:h-auto bg-transparent outline-none placeholder:text-black`}
                   />
                 </label>
-                <label className="flex-[294] py-[14px] px-1 cursor-text">
+                <label className="flex-[294] py-0 md:py-[14px] px-1 cursor-text">
                   <input
                     type="text"
                     placeholder="Cognome" aria-label="Cognome"
                     value={form.cognome}
                     onChange={(e) => setForm({ ...form, cognome: e.target.value })}
                     autoComplete="family-name"
-                    className={`${txt} w-full bg-transparent outline-none placeholder:text-black`}
+                    className={`${txt} w-full h-[52px] md:h-auto bg-transparent outline-none placeholder:text-black`}
                   />
                 </label>
               </div>
 
               {/* Row 2: e-mail (60%) | Telefono (40%) */}
               <div className="border-t border-black flex">
-                <label className="flex-[294] border-r border-black py-[14px] px-1 cursor-text">
+                <label className="flex-[294] border-r border-black py-0 md:py-[14px] px-1 cursor-text">
                   <input
                     type="email"
                     placeholder="e-mail*" aria-label="e-mail*"
@@ -268,17 +268,17 @@ export default function Footer() {
                     value={form.email}
                     onChange={(e) => setForm({ ...form, email: e.target.value })}
                     autoComplete="email"
-                    className={`${txt} w-full bg-transparent outline-none placeholder:text-black`}
+                    className={`${txt} w-full h-[52px] md:h-auto bg-transparent outline-none placeholder:text-black`}
                   />
                 </label>
-                <label className="flex-[196] py-[14px] px-1 cursor-text">
+                <label className="flex-[196] py-0 md:py-[14px] px-1 cursor-text">
                   <input
                     type="tel"
                     placeholder="Telefono" aria-label="Telefono"
                     value={form.telefono}
                     onChange={(e) => setForm({ ...form, telefono: e.target.value })}
                     autoComplete="tel"
-                    className={`${txt} w-full bg-transparent outline-none placeholder:text-black`}
+                    className={`${txt} w-full h-[52px] md:h-auto bg-transparent outline-none placeholder:text-black`}
                   />
                 </label>
               </div>
@@ -303,19 +303,19 @@ export default function Footer() {
                   Cliccando su &ldquo;Invia&rdquo; dichiaro di aver letto e accettato l&apos;informativa Privacy
                 </p>
                 <div className="flex items-center gap-[11px] mb-3">
-                  <label className="flex items-center gap-[11px] cursor-pointer">
+                  <label className="flex items-center gap-[11px] min-h-[44px] md:min-h-0 cursor-pointer">
                     <input
                       type="radio" name="newsletter-privacy" value="acconsento"
                       onChange={(e) => setForm({ ...form, privacy: e.target.value })}
-                      className="size-[13px] accent-black"
+                      className="size-5 md:size-[13px] accent-black"
                     />
                     <span className={txt}>Acconsento</span>
                   </label>
-                  <label className="flex items-center gap-[11px] cursor-pointer ml-6">
+                  <label className="flex items-center gap-[11px] min-h-[44px] md:min-h-0 cursor-pointer ml-6">
                     <input
                       type="radio" name="newsletter-privacy" value="non-acconsento"
                       onChange={(e) => setForm({ ...form, privacy: e.target.value })}
-                      className="size-[13px] accent-black"
+                      className="size-5 md:size-[13px] accent-black"
                     />
                     <span className={txt}>Non acconsento</span>
                   </label>
@@ -324,7 +324,7 @@ export default function Footer() {
                   <button
                     type="submit"
                     disabled={isLoading}
-                    className="text-base leading-[22px] text-[--foreground] px-[24px] py-[10px] rounded-full bg-[var(--surface-muted)] hover:bg-[--border] transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="text-base leading-[22px] text-[--foreground] px-[24px] py-3 md:py-[10px] rounded-full bg-[var(--surface-muted)] hover:bg-[--border] transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {isLoading ? "Invio in corso..." : "Invia"}
                   </button>

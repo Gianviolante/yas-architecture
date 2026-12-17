@@ -234,17 +234,17 @@ export default function ContattiClient() {
 
               {/* Row 1: Nome | Cognome */}
               <div className="grid grid-cols-1 md:grid-cols-[2fr_3fr] border-t border-black">
-                <div className="py-3 md:py-6 px-1 md:border-r border-black flex items-center">
-                  <input type="text" placeholder="Nome" aria-label="Nome" value={form.nome} onChange={set("nome")} autoComplete="given-name" className="w-full bg-transparent text-base md:text-xs leading-[1.2] text-black outline-none placeholder:text-black" />
+                <div className="py-0 md:py-6 px-1 md:border-r border-black flex items-center">
+                  <input type="text" placeholder="Nome" aria-label="Nome" value={form.nome} onChange={set("nome")} autoComplete="given-name" className="w-full h-[52px] md:h-auto bg-transparent text-base md:text-xs leading-[1.2] text-black outline-none placeholder:text-black" />
                 </div>
-                <div className="py-3 md:py-6 px-1 border-t md:border-t-0 border-black flex items-center">
-                  <input type="text" placeholder="Cognome" aria-label="Cognome" value={form.cognome} onChange={set("cognome")} autoComplete="family-name" className="w-full bg-transparent text-base md:text-xs leading-[1.2] text-black outline-none placeholder:text-black" />
+                <div className="py-0 md:py-6 px-1 border-t md:border-t-0 border-black flex items-center">
+                  <input type="text" placeholder="Cognome" aria-label="Cognome" value={form.cognome} onChange={set("cognome")} autoComplete="family-name" className="w-full h-[52px] md:h-auto bg-transparent text-base md:text-xs leading-[1.2] text-black outline-none placeholder:text-black" />
                 </div>
               </div>
 
               {/* Row 2: Città | Paese */}
               <div className="grid grid-cols-[6fr_4fr] md:grid-cols-[6fr_4fr] border-t border-black relative">
-                <div className="py-3 md:py-6 px-1 md:border-r border-black relative flex items-start md:items-center">
+                <div className="py-0 md:py-6 px-1 md:border-r border-black relative flex items-start md:items-center">
                   <input
                     type="text"
                     placeholder="Città *" aria-label="Città"
@@ -253,7 +253,7 @@ export default function ContattiClient() {
                     onFocus={() => form.citta && setShowCittaDropdown(true)}
                     autoComplete="address-level2"
                     required
-                    className="w-full bg-transparent text-base md:text-xs leading-[1.2] text-black outline-none placeholder:text-black"
+                    className="w-full h-[52px] md:h-auto bg-transparent text-base md:text-xs leading-[1.2] text-black outline-none placeholder:text-black"
                   />
                   {showCittaDropdown && cittaOptions.length > 0 && (
                     <div className="absolute top-full left-0 right-0 bg-white border border-black border-t-0 z-10 max-h-[150px] overflow-y-auto">
@@ -265,7 +265,7 @@ export default function ContattiClient() {
                             setShowCittaDropdown(false);
                             setCittaOptions([]);
                           }}
-                          className="px-2 py-2 text-base md:text-xs leading-[1.2] text-black cursor-pointer hover:bg-gray-100 border-b border-gray-200 last:border-b-0"
+                          className="px-2 py-3 md:py-2 min-h-[44px] md:min-h-0 text-base md:text-xs leading-[1.2] text-black cursor-pointer hover:bg-gray-100 border-b border-gray-200 last:border-b-0"
                         >
                           {option}
                         </div>
@@ -273,11 +273,11 @@ export default function ContattiClient() {
                     </div>
                   )}
                 </div>
-                <div className="py-3 md:py-6 px-1 flex items-center">
+                <div className="py-0 md:py-6 px-1 flex items-center">
                   <select
                     value={form.paese}
                     onChange={set("paese")}
-                    className="w-full bg-transparent text-base md:text-xs leading-[1.2] text-black outline-none"
+                    className="w-full h-[52px] md:h-auto bg-transparent text-base md:text-xs leading-[1.2] text-black outline-none"
                   >
                     <option value="">Paese</option>
                     {PAESI.map((paese) => (
@@ -291,15 +291,15 @@ export default function ContattiClient() {
 
               {/* Row 3: Telefono (full width) */}
               <div className="border-t border-black">
-                <div className="py-3 md:py-6 px-1 flex items-center">
-                  <input type="tel" placeholder="Telefono" aria-label="Telefono" value={form.telefono} onChange={set("telefono")} autoComplete="tel" className="w-full bg-transparent text-base md:text-xs leading-[1.2] text-black outline-none placeholder:text-black" />
+                <div className="py-0 md:py-6 px-1 flex items-center">
+                  <input type="tel" placeholder="Telefono" aria-label="Telefono" value={form.telefono} onChange={set("telefono")} autoComplete="tel" className="w-full h-[52px] md:h-auto bg-transparent text-base md:text-xs leading-[1.2] text-black outline-none placeholder:text-black" />
                 </div>
               </div>
 
               {/* Row 4: E-mail (full width) */}
               <div className="border-t border-b border-black">
-                <div className="py-3 md:py-6 px-1 flex items-center">
-                  <input type="email" placeholder="e-mail *" aria-label="e-mail" value={form.email} onChange={set("email")} autoComplete="email" required className="w-full bg-transparent text-base md:text-xs leading-[1.2] text-black outline-none placeholder:text-black" />
+                <div className="py-0 md:py-6 px-1 flex items-center">
+                  <input type="email" placeholder="e-mail *" aria-label="e-mail" value={form.email} onChange={set("email")} autoComplete="email" required className="w-full h-[52px] md:h-auto bg-transparent text-base md:text-xs leading-[1.2] text-black outline-none placeholder:text-black" />
                 </div>
               </div>
 
@@ -319,22 +319,22 @@ export default function ContattiClient() {
 
               {/* Privacy + submit */}
               <div className="mt-6 space-y-4">
-                <p className="text-xs leading-[1.2] text-black max-w-xl">
+                <p className="text-sm md:text-xs leading-[1.2] text-black max-w-xl">
                   Cliccando su &ldquo;Invia&rdquo; dichiaro di aver letto e accettato l&apos;informativa{" "}
                   <Link href="/privacy-policy" className="underline hover:opacity-60 transition-opacity">
                     Privacy
                   </Link>
                 </p>
                 <div className="flex items-center gap-6">
-                  <label className="flex items-center gap-[11px] cursor-pointer">
+                  <label className="flex items-center gap-[11px] min-h-[44px] md:min-h-0 cursor-pointer">
                     <input type="radio" name="privacy" value="acconsento"
-                      onChange={set("privacy")} required className="size-[13px] accent-black" />
-                    <span className="text-xs leading-[1.2] text-black">Acconsento</span>
+                      onChange={set("privacy")} required className="size-5 md:size-[13px] accent-black" />
+                    <span className="text-sm md:text-xs leading-[1.2] text-black">Acconsento</span>
                   </label>
-                  <label className="flex items-center gap-[11px] cursor-pointer">
+                  <label className="flex items-center gap-[11px] min-h-[44px] md:min-h-0 cursor-pointer">
                     <input type="radio" name="privacy" value="non-acconsento"
-                      onChange={set("privacy")} className="size-[13px] accent-black" />
-                    <span className="text-xs leading-[1.2] text-black">Non acconsento</span>
+                      onChange={set("privacy")} className="size-5 md:size-[13px] accent-black" />
+                    <span className="text-sm md:text-xs leading-[1.2] text-black">Non acconsento</span>
                   </label>
                 </div>
 
@@ -354,7 +354,7 @@ export default function ContattiClient() {
                   <button
                     type="submit"
                     disabled={status === "sending" || privacyBlocked}
-                    className="w-full md:w-auto text-base leading-[22px] text-[--foreground] px-[24px] py-[10px] rounded-full bg-[#E5E7EB] hover:bg-[--border] transition-colors duration-200 disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="w-full md:w-auto text-base leading-[22px] text-[--foreground] px-[24px] py-3 md:py-[10px] rounded-full bg-[#E5E7EB] hover:bg-[--border] transition-colors duration-200 disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     {status === "sending" ? "Invio…" : "Invia richiesta"}
                   </button>
