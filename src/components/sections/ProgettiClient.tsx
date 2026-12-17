@@ -483,6 +483,9 @@ function IndexView({
   };
   const handleTableLeave = () => { setInTable(false); onHover(null); };
 
+  // Indice sempre per anno, dal più recente (mobile e desktop)
+  const sortedProjects = [...projects].sort((a, b) => (b.year ?? 0) - (a.year ?? 0));
+
   const cols = [
     { label: "Progetto",  cls: "w-[34%]" },
     { label: "Location",  cls: "w-[25%]" },
@@ -496,7 +499,7 @@ function IndexView({
     <>
       {/* ── Mobile index rows ───────────────────────────────────── */}
       <div className="md:hidden -mx-4">
-        {projects.map((p) => (
+        {sortedProjects.map((p) => (
           <Link
             key={p._id}
             href={`/progetti/${p.slug.current}`}
@@ -564,7 +567,7 @@ function IndexView({
             </tr>
           </thead>
           <tbody>
-            {[...projects].sort((a, b) => (b.year ?? 0) - (a.year ?? 0)).map((p) => (
+            {sortedProjects.map((p) => (
               <tr key={p._id} onMouseEnter={() => onHover(p._id)} onMouseLeave={() => onHover(null)} className="relative border-b border-black">
                 <td className="py-[20px] pr-6">
                   <Link href={`/progetti/${p.slug.current}`} className="block after:absolute after:inset-0 after:content-['']">
