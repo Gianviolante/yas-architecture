@@ -34,6 +34,12 @@ export default function HomeProjectsCarousel({ projects, progettiDescription }: 
   const viewportRef  = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
+  // swipe da tocco (solo mobile)
+  const [dragDx, setDragDx]   = useState(0);
+  const [dragging, setDragging] = useState(false);
+  const dragStartX = useRef<number | null>(null);
+  const dragMoved  = useRef(false);
+
   const useSanity = projects.length > 0;
   const total     = useSanity ? projects.length : PLACEHOLDERS.length;
 
@@ -80,6 +86,40 @@ export default function HomeProjectsCarousel({ projects, progettiDescription }: 
 
   const handleMouseLeave = () => {
     containerRef.current?.removeAttribute("cursor-type");
+  };
+
+  // swipe su mobile: segue il dito, poi scatta alla card successiva/precedente
+  const onSwipeStart = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (isPointerFine || e.pointerType !== "touch") return;
+    dragStartX.current = e.clientX;
+    dragMoved.current = false;
+    setDragging(true);
+  };
+
+  const onSwipeMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (dragStartX.current === null) return;
+    const dx = e.clientX - dragStartX.current;
+    if (Math.abs(dx) > 8) dragMoved.current = true;
+    // resistenza ai bordi: se non c'è altra card, il movimento è smorzato
+    const damped = (dx < 0 && !canNext) || (dx > 0 && !canPrev) ? dx * 0.3 : dx;
+    setDragDx(damped);
+  };
+
+  const onSwipeEnd = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (dragStartX.current === null) return;
+    const dx = e.clientX - dragStartX.current;
+    dragStartX.current = null;
+    setDragging(false);
+    setDragDx(0);
+    const threshold = 50;
+    if (dx < -threshold && canNext) next();
+    else if (dx > threshold && canPrev) prev();
+  };
+
+  const onSwipeCancel = () => {
+    dragStartX.current = null;
+    setDragging(false);
+    setDragDx(0);
   };
 
   return (
@@ -147,10 +187,17 @@ export default function HomeProjectsCarousel({ projects, progettiDescription }: 
               </button>
             </>
           )}
-          <div className="overflow-hidden" ref={viewportRef}>
+          <div
+            className="overflow-hidden touch-pan-y"
+            ref={viewportRef}
+            onPointerDown={isPointerFine ? undefined : onSwipeStart}
+            onPointerMove={isPointerFine ? undefined : onSwipeMove}
+            onPointerUp={isPointerFine ? undefined : onSwipeEnd}
+            onPointerCancel={isPointerFine ? undefined : onSwipeCancel}
+          >
             <div
-              className="flex gap-[14px] transition-transform duration-500 ease-out"
-              style={{ transform: `translateX(-${shownIdx * stepPx}px)` }}
+              className={`flex gap-[14px]${dragging ? "" : " transition-transform duration-500 ease-out"}`}
+              style={{ transform: `translateX(${dragDx - shownIdx * stepPx}px)` }}
             >
               {useSanity
                 ? projects.map((p, idx) => (
@@ -158,6 +205,7 @@ export default function HomeProjectsCarousel({ projects, progettiDescription }: 
                       <Link
                         href={`/progetti/${p.slug.current}`}
                         className="block group"
+                        onClick={(e) => { if (dragMoved.current) { e.preventDefault(); dragMoved.current = false; } }}
                       >
                         {/* immagine senza frecce (frecce sono fisse sul carousel esterno) */}
                         <div className="relative aspect-[16/10] overflow-hidden mb-4">

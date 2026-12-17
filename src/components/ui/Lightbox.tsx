@@ -253,7 +253,7 @@ export default function Lightbox({ items, initialIndex, onClose }: Props) {
           disabled={!canPrev}
           cursor-type="prev"
           cursor-no-snap=""
-          className="arrow-nav absolute left-[13px] size-[44px] flex items-center justify-center transition-opacity hover:opacity-0"
+          className="arrow-nav absolute left-[13px] size-[44px] flex items-center justify-center transition-opacity hover:opacity-0 disabled:opacity-30 disabled:hover:opacity-30"
         >
           <ArrowLeft />
         </button>
@@ -269,7 +269,7 @@ export default function Lightbox({ items, initialIndex, onClose }: Props) {
           disabled={!canNext}
           cursor-type="next"
           cursor-no-snap=""
-          className="arrow-nav absolute right-[13px] size-[44px] flex items-center justify-center transition-opacity hover:opacity-0"
+          className="arrow-nav absolute right-[13px] size-[44px] flex items-center justify-center transition-opacity hover:opacity-0 disabled:opacity-30 disabled:hover:opacity-30"
         >
           <ArrowRight />
         </button>

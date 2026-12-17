@@ -322,14 +322,14 @@ export default function GallerySlider({ items, projectTitle, compact = false, in
       >
         <div
           ref={trackRef}
-          className={`flex${!isPointerFine ? " overflow-x-auto no-scrollbar" : ""}`}
+          className={`flex${!isPointerFine ? " overflow-x-auto no-scrollbar snap-x snap-proximity" : ""}`}
           style={{
             paddingLeft: `${pl}px`,
             paddingRight: `${pl}px`,
             gap: `${gap}px`,
             ...(isPointerFine
               ? { willChange: "transform" }
-              : { scrollbarWidth: "none" }),
+              : { scrollbarWidth: "none", scrollPaddingLeft: `${pl}px`, scrollPaddingRight: `${pl}px` }),
           }}
         >
           {Array.from({ length: displayCount }).map((_, i) => {
@@ -339,7 +339,7 @@ export default function GallerySlider({ items, projectTitle, compact = false, in
             return (
             <div
               key={i}
-              className="group flex-none relative overflow-hidden bg-[#d9d9d9] cursor-pointer"
+              className={`group flex-none relative overflow-hidden bg-[#d9d9d9] cursor-pointer${!isPointerFine ? " snap-start" : ""}`}
               style={{
                 width:      `${cardW(i)}px`,
                 height:     `${cardH}px`,
