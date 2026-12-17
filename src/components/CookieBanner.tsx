@@ -40,6 +40,7 @@ export default function CookieBanner() {
     localStorage.setItem("cookiePreferences", JSON.stringify(allAccepted));
     setPreferences(allAccepted);
     setIsVisible(false);
+    window.dispatchEvent(new Event("cookie-consent-change"));
   };
 
   const handleRejectAll = () => {
@@ -48,6 +49,7 @@ export default function CookieBanner() {
     localStorage.setItem("cookiePreferences", JSON.stringify(essentialOnly));
     setPreferences(essentialOnly);
     setIsVisible(false);
+    window.dispatchEvent(new Event("cookie-consent-change"));
   };
 
   const handleSavePreferences = () => {
@@ -55,6 +57,7 @@ export default function CookieBanner() {
     localStorage.setItem("cookiePreferences", JSON.stringify(preferences));
     setIsVisible(false);
     setShowModal(false);
+    window.dispatchEvent(new Event("cookie-consent-change"));
   };
 
   if (!isVisible) return null;

@@ -34,6 +34,7 @@ export default function CoockieSettingsPage() {
 
   const handleSave = () => {
     localStorage.setItem("cookiePreferences", JSON.stringify(preferences));
+    window.dispatchEvent(new Event("cookie-consent-change"));
     alert("Preferenze salvate!");
   };
 
@@ -41,6 +42,7 @@ export default function CoockieSettingsPage() {
     const defaultPrefs = { essential: true, analytics: false, marketing: false };
     setPreferences(defaultPrefs);
     localStorage.setItem("cookiePreferences", JSON.stringify(defaultPrefs));
+    window.dispatchEvent(new Event("cookie-consent-change"));
     alert("Preferenze ripristinate!");
   };
 
