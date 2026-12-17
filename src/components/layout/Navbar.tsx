@@ -159,7 +159,9 @@ export default function Navbar() {
             transition={{ duration: 0.3, ease: "easeOut" }}
           >
             <Link href="/" aria-label="YAS Architecture — Home" cursor-type="nav">
-              <Image src="/assets/logo-yas.svg" alt="YAS Architecture" width={102} height={31} priority />
+              {/* Mobile: solo il marchio a mano. Desktop: logo intero */}
+              <Image src="/assets/logo-mark.svg" alt="YAS Architecture" width={38} height={38} priority className="md:hidden animate-mark-spin" />
+              <Image src="/assets/logo-yas.svg" alt="YAS Architecture" width={102} height={31} priority className="hidden md:block" />
             </Link>
           </motion.div>
 

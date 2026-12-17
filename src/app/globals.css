@@ -76,6 +76,14 @@ textarea:focus-visible {
   }
 }
 
+/* Marchio nell'header (mobile): rotazione lenta e costante. Con "Riduci movimento" la regola sopra la ferma. */
+@keyframes mark-spin {
+  to { transform: rotate(-360deg); }
+}
+.animate-mark-spin {
+  animation: mark-spin 30s linear infinite;
+}
+
 @keyframes fadeIn {
   from { opacity: 0; }
   to { opacity: 1; }
